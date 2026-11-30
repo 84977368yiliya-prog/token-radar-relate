@@ -31,20 +31,23 @@ node scripts/build-graph.mjs               # board -> data/relate-store
 Install the Relate CLI once: `curl -sSfL https://relatedb.ai/install.sh | bash`
 
 ```sh
-# Top 10 by implied launch value
+# 1. Top 10 by implied launch value — which pre-token protocols are
+#    most likely to launch next? (amounts in $ million)
 relate --database data/relate-store --read-only \
-  "MATCH (p:Protocol) RETURN p.rank, p.name, p.implied_value_usd ORDER BY p.implied_value_usd DESC LIMIT 10"
+  "MATCH (p:Protocol) RETURN p.rank AS rank, p.name AS protocol, p.category AS category, round(p.tvl_usd / 1000000.0, 1) AS tvl_usd_m, round(p.implied_value_usd / 1000000.0, 1) AS implied_value_usd_m ORDER BY p.implied_value_usd DESC LIMIT 10"
 
-# "Who looks like the leader?" — neighbours of the #1 protocol
+# 2. "Who looks like the leader?" — neighbours of the #1 protocol.
+#    shared_chains is how many chains they have in common.
 relate --database data/relate-store --read-only \
-  "MATCH (top:Protocol {rank: 1})-[:RELATED_TO]-(o:Protocol) RETURN o.rank, o.name, o.implied_value_usd ORDER BY o.implied_value_usd DESC"
+  "MATCH (top:Protocol {rank: 1})-[r:RELATED_TO]-(other:Protocol) RETURN other.rank AS rank, other.name AS protocol, other.category AS category, r.shared_chains AS shared_chains, round(other.implied_value_usd / 1000000.0, 1) AS implied_value_usd_m ORDER BY other.implied_value_usd DESC"
 
-# Why is Veda #1? — the graph explanation
+# 3. Why is Veda #1? — the graph explanation, not a black-box score:
+#    its category, its chains, and the neighbours it shares them with.
 relate --database data/relate-store --read-only \
-  "MATCH (p:Protocol {name: 'Veda'})-[:IN_CATEGORY]->(cat:Category), (p)-[:DEPLOYED_ON]->(ch:Chain) OPTIONAL MATCH (p)-[:RELATED_TO]-(n:Protocol) RETURN p.name, cat.name, collect(DISTINCT ch.name), collect(DISTINCT n.name)"
+  "MATCH (p:Protocol {name: 'Veda'})-[:IN_CATEGORY]->(cat:Category), (p)-[:DEPLOYED_ON]->(ch:Chain) OPTIONAL MATCH (p)-[:RELATED_TO]-(n:Protocol) RETURN p.name AS protocol, round(p.implied_value_usd / 1000000.0, 1) AS implied_value_usd_m, round(p.tvl_usd / 1000000.0, 1) AS tvl_usd_m, round(p.change_7d, 1) AS change_7d_pct, cat.name AS category, collect(DISTINCT ch.name) AS chains, collect(DISTINCT n.name) AS looks_like"
 ```
 
-All three queries (plus notes) also live in `queries.cypher`.
+All three queries (plus notes) also live in `queries.cypher`. Add `--markdown` for a readable table. Results on the 2026-11-30 fetch: #1 Veda ($550.7M implied, $1,467.3M TVL, +1.9% 7d, Onchain Capital Allocator, 13 chains); its neighbours are Upshift, Mellow Core, Lagoon, IPOR Fusion and Solv Strategies. Screenshots: `screenshots/query-1-top10.png`, `screenshots/query-2-neighbours.png`, `screenshots/query-3-why-veda.png`.
 
 ## Rebuild from live data
 
@@ -75,8 +78,8 @@ Everything else is new for this hackathon: the graph model, `scripts/build-graph
 ## Status
 
 - [x] Day 1 (2026-11-30): Relate CLI quickstart verified; live fetch + ranking ported; graph built and queryable read-only
-- [ ] Day 2: GitHub repo public + topic `relate`
-- [ ] Queries polished + screenshots
+- [x] Day 2 (2026-11-30): GitHub repo public + topic `relate`; 15 text files pushed (binary store data files excluded — rebuild with the two commands above)
+- [x] Day 3–4 (2026-11-30): three signature queries polished and re-verified read-only (same top 10 as Day 1); screenshots in `screenshots/`
 - [ ] Query CLI + demo front-end
 - [ ] Demo video (1–2 min) + Devpost submission
 
