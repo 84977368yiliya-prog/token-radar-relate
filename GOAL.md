@@ -16,7 +16,7 @@
 
 ## 进度
 - [x] Day 1（11-30）：Relate CLI v1.4.0 安装并跑通 quickstart（持久化 store 写读验证通过）；实时拉取移植成功（9,135 个协议 → 262 行，前五 Veda/Sentora/Steakhouse/USDD/Gauntlet）；图构建脚本完成，持久化 store 生成并可查（423 节点、1,331 关系、66 条 RELATED_TO，3 个招牌查询只读验证通过）；本地 git 已提交 c7c6bc1
-- [ ] Day 2（12-1）：Yang 手动建空库并推上去（gh 未登录，无法代建——见下）
+- [x] Day 2（11-30 当天做完）：Yang 建了公开空库；Muse 通过 GitHub App 的 push-files 把 15 个文本文件推上去了（commit b9a8f3b3，已核对远程 README 一致）。**未推的 2 个二进制数据文件**：data/relate-store/nodes/*.parquet 和 relationships/*.parquet（push-files 只收 UTF-8 文本，传不了二进制）——仓库里的 store 目前不完整，跑 README 的查询会失败；解决办法：Yang 在 GitHub 网页上把这两个文件拖进对应文件夹，或者评委按 README 跑两条命令重新生成。待办：把 topic `relate` 加到仓库上。
 - [ ] Day 3–4：图查询打磨（3 个招牌查询）+ 截图
 - [ ] Day 5–6：查询 CLI + 演示前端（复用 dashboard）
 - [ ] Day 7：README 终稿

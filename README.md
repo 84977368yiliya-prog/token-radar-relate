@@ -19,9 +19,14 @@ Built for the **Relate by Neo4j hackathon** (Dec 2026). New project started 2026
 
 - **RELATED_TO** links two top-50 protocols that share a category **and** at least one chain — the "looks like" signal. Protocols operating in the same place tend to launch (or not) together.
 - **Backer nodes are deliberately absent.** DefiLlama's public `/protocols` response carries no investor data, and this project invents no data. The schema reserves `(:Backer)-[:BACKED_BY]->(:Protocol)` for a future run with a public investor source; until then the edge type exists in the docs only, never as fabricated rows.
-- The shipped store (`data/relate-store`, 262 protocols, 127 chains, 423 nodes, 1,331 relationships) is generated from a live fetch on 2026-11-30. Rebuild it any time with the commands below — it is never a frozen snapshot.
+- The store (`data/relate-store`, 262 protocols, 127 chains, 423 nodes, 1,331 relationships) is generated from a live fetch on 2026-11-30. The binary data files are not committed; build the store with the two commands below — it is never a frozen snapshot.
 
-## Inspect the graph (no setup)
+## Inspect the graph
+
+```sh
+node scripts/fetch-rank.mjs --output out   # live DefiLlama fetch -> out/board.json
+node scripts/build-graph.mjs               # board -> data/relate-store
+```
 
 Install the Relate CLI once: `curl -sSfL https://relatedb.ai/install.sh | bash`
 
