@@ -1,0 +1,80 @@
+# Token Radar Relate
+
+**Which token-less DeFi protocols are most likely to launch a token next — answered by a graph, not a flat list.**
+
+Token Radar Relate ranks pre-token protocols by implied launch value (model radar-2, live DefiLlama data) and loads the whole board into a [Relate](https://relatedb.ai) embedded graph database. The graph is the point: a protocol's rank is explained by where it sits — its category peers, its chains, and the neighbours it shares them with.
+
+Built for the **Relate by Neo4j hackathon** (Dec 2026). New project started 2026-11-30; submission deadline 2026-12-11 18:00 PST.
+
+## The graph
+
+```
+(:Protocol {slug, name, category, tvl_usd, change_7d,
+            implied_value_usd, rank, age_days, listed_at})
+  -[:DEPLOYED_ON]-> (:Chain {name})
+  -[:IN_CATEGORY]-> (:Category {name})
+  -[:HAS_TOKEN_STATUS]-> (:TokenStatus {status: 'pre-token'})
+  -[:RELATED_TO {shared_chains, same_category}]-> (:Protocol)
+```
+
+- **RELATED_TO** links two top-50 protocols that share a category **and** at least one chain — the "looks like" signal. Protocols operating in the same place tend to launch (or not) together.
+- **Backer nodes are deliberately absent.** DefiLlama's public `/protocols` response carries no investor data, and this project invents no data. The schema reserves `(:Backer)-[:BACKED_BY]->(:Protocol)` for a future run with a public investor source; until then the edge type exists in the docs only, never as fabricated rows.
+- The shipped store (`data/relate-store`, 262 protocols, 127 chains, 423 nodes, 1,331 relationships) is generated from a live fetch on 2026-11-30. Rebuild it any time with the commands below — it is never a frozen snapshot.
+
+## Inspect the graph (no setup)
+
+Install the Relate CLI once: `curl -sSfL https://relatedb.ai/install.sh | bash`
+
+```sh
+# Top 10 by implied launch value
+relate --database data/relate-store --read-only \
+  "MATCH (p:Protocol) RETURN p.rank, p.name, p.implied_value_usd ORDER BY p.implied_value_usd DESC LIMIT 10"
+
+# "Who looks like the leader?" — neighbours of the #1 protocol
+relate --database data/relate-store --read-only \
+  "MATCH (top:Protocol {rank: 1})-[:RELATED_TO]-(o:Protocol) RETURN o.rank, o.name, o.implied_value_usd ORDER BY o.implied_value_usd DESC"
+
+# Why is Veda #1? — the graph explanation
+relate --database data/relate-store --read-only \
+  "MATCH (p:Protocol {name: 'Veda'})-[:IN_CATEGORY]->(cat:Category), (p)-[:DEPLOYED_ON]->(ch:Chain) OPTIONAL MATCH (p)-[:RELATED_TO]-(n:Protocol) RETURN p.name, cat.name, collect(DISTINCT ch.name), collect(DISTINCT n.name)"
+```
+
+All three queries (plus notes) also live in `queries.cypher`.
+
+## Rebuild from live data
+
+Node 18+, no dependencies, no API key. The fetch fails loudly and writes nothing if DefiLlama is unreachable — stale data is never served.
+
+```sh
+node scripts/fetch-rank.mjs --output out   # live DefiLlama fetch -> out/board.json, out/top10.md
+node scripts/build-graph.mjs               # board -> out/graph.cypher -> data/relate-store
+```
+
+`build-graph.mjs` wipes and rebuilds the store, so re-runs never double rows. Verify with the read-only queries above.
+
+## The model (radar-2)
+
+`implied = TVL × category multiple × size dampening × growth × maturity × chain breadth`, where the category multiple is the median market-cap/TVL of live protocols in the same category, computed from the same live fetch. Details: `scripts/fetch-rank.mjs` (header comment) and the top-10 table in `out/top10.md`.
+
+Public plausibility rules (no hand-picked watchlist): bridges, wrapped-BTC products and exchange-operated products are excluded — infrastructure that almost never launches a token. Everything else is scored by the same formula; no protocol name is special-cased.
+
+## Reused code (disclosure, as the hackathon rules require)
+
+This project started 2026-11-30. It reuses the author's own earlier code:
+
+- `scripts/fetch-rank.mjs` — the live-data ranking script from the author's token-radar skill package (radar-2 scoring + DefiLlama fetch, zero dependencies). Unchanged except the header.
+- The radar-2 scoring rules themselves, from the author's token-radar-01 make.fun entry.
+
+Everything else is new for this hackathon: the graph model, `scripts/build-graph.mjs`, the Relate store, the queries, the README, and (to come) the demo video. No snapshot data is bundled.
+
+## Status
+
+- [x] Day 1 (2026-11-30): Relate CLI quickstart verified; live fetch + ranking ported; graph built and queryable read-only
+- [ ] Day 2: GitHub repo public + topic `relate`
+- [ ] Queries polished + screenshots
+- [ ] Query CLI + demo front-end
+- [ ] Demo video (1–2 min) + Devpost submission
+
+## License
+
+MIT. Relate itself is Apache-2.0 (© Neo4j / relatedb).
