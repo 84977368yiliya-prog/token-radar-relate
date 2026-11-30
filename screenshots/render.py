@@ -6,7 +6,26 @@ Reads the --markdown outputs saved in /tmp/q1.md /tmp/q2.md /tmp/q3.md
 tables with PIL. No invented data: every cell comes from the CLI output.
 """
 import re
+import json
+from datetime import date
+from pathlib import Path
+
 from PIL import Image, ImageDraw, ImageFont
+
+# PNGs always land next to this script (screenshots/), no matter where
+# the caller runs it from. A fresh clone used to write them to the
+# caller's working directory instead, where index.html could not find them.
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+
+# Footer stamp comes from the live board when it exists, so a re-render
+# after a fresh fetch never prints a stale date or row count.
+_board = ROOT / "out" / "board.json"
+if _board.exists():
+    _b = json.loads(_board.read_text(encoding="utf-8"))
+    _stamp = f"{str(_b.get('fetched_at', ''))[:10]}  ·  {len(_b.get('rows', []))} protocols ranked"
+else:
+    _stamp = f"{date.today().isoformat()}  ·  board rows unknown"
 
 MONO = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf"
 MONO_B = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf"
@@ -129,7 +148,7 @@ def render_why_veda(path, out):
     kv = [
         ("Implied launch value", f"${data['implied_value_usd_m']}M"),
         ("TVL", f"${data['tvl_usd_m']}M"),
-        ("7-day change", f"+{data['change_7d_pct']}%"),
+        ("7-day change", f"{float(data['change_7d_pct']):+.1f}%"),
         ("Category", data["category"]),
     ]
     # measure
@@ -157,7 +176,7 @@ def render_why_veda(path, out):
         d.line([(PAD, y + 44), (W - PAD, y + 44)], fill=LINE, width=1)
         y += 44
     y += 30
-    d.text((PAD, y), "Chains (13) — deployed on", font=f_head, fill=INK)
+    d.text((PAD, y), f"Chains ({len(chains)}) — deployed on", font=f_head, fill=INK)
     y += 34
     for ln in chain_lines:
         d.text((PAD + 14, y), ln, font=f_cell, fill=INK)
@@ -169,26 +188,26 @@ def render_why_veda(path, out):
         d.text((PAD + 14, y), ln, font=f_cell, fill=INK)
         y += 30
     y += 22
-    d.text((PAD, y), "Live DefiLlama data, 2026-11-30  ·  262 protocols ranked  ·  relate --database data/relate-store --read-only",
+    d.text((PAD, y), f"Live DefiLlama data, {_stamp}  ·  relate --database data/relate-store --read-only",
            font=f_foot, fill=MUTED)
     img.save(out)
     print("saved", out, img.size)
 
 
-FOOT = "Live DefiLlama data, 2026-11-30  ·  262 protocols ranked  ·  relate --database data/relate-store --read-only"
+FOOT = f"Live DefiLlama data, {_stamp}  ·  relate --database data/relate-store --read-only"
 
 render_table_shot(
-    "/tmp/q1.md", "query-1-top10.png",
+    "/tmp/q1.md", str(HERE / "query-1-top10.png"),
     "Token Radar Relate  ·  Query 1",
     "哪些没发币的协议最可能发币？",
     "Top 10 by implied launch value — the flat ranking, read from the graph",
     FOOT,
 )
 render_table_shot(
-    "/tmp/q2.md", "query-2-neighbours.png",
+    "/tmp/q2.md", str(HERE / "query-2-neighbours.png"),
     "Token Radar Relate  ·  Query 2",
     "谁跟第一名最像？",
     "Who looks like the leader? — same category + shared chains with #1 (Veda)",
     FOOT,
 )
-render_why_veda("/tmp/q3.md", "query-3-why-veda.png")
+render_why_veda("/tmp/q3.md", str(HERE / "query-3-why-veda.png"))
