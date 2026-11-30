@@ -18,7 +18,7 @@
 - [x] Day 1（11-30）：Relate CLI v1.4.0 安装并跑通 quickstart（持久化 store 写读验证通过）；实时拉取移植成功（9,135 个协议 → 262 行，前五 Veda/Sentora/Steakhouse/USDD/Gauntlet）；图构建脚本完成，持久化 store 生成并可查（423 节点、1,331 关系、66 条 RELATED_TO，3 个招牌查询只读验证通过）；本地 git 已提交 c7c6bc1
 - [x] Day 2（11-30 当天做完）：Yang 建了公开空库；Muse 通过 GitHub App 的 push-files 把 15 个文本文件推上去了（commit b9a8f3b3，已核对远程 README 一致）。**未推的 2 个二进制数据文件**：data/relate-store/nodes/*.parquet 和 relationships/*.parquet（push-files 只收 UTF-8 文本，传不了二进制）——README 已改实话：store 由两条重建命令生成，评委照着跑就能看到完整图。topic `relate` 已加（2026-11-30 13:59 核实：按 topic:relate 搜得到本仓库）。
 - [x] Day 3–4（11-30 当天做完）：3 条招牌查询打磨并只读重验通过，结果与 Day 1 一致（前五 Veda/Sentora/Steakhouse/USDD/Gauntlet 不变；Veda 邻居 Upshift、Mellow Core、Lagoon、IPOR Fusion、Solv Strategies 不变；Veda 13 条链、+1.9% 7 日涨幅）。打磨点：金额统一换算成百万美元（保留 1 位小数）、查询 2 加了 shared_chains（共同链数）、查询 3 加了 TVL 和 7 日涨幅、每条查询加了中文注释（回答什么问题）。截图 3 张在 screenshots/（query-1-top10.png、query-2-neighbours.png、query-3-why-veda.png，1240px 宽，PIL 渲染，已目视检查字清楚、无截断）；截图 PNG 是二进制文件，push-files 传不上去，只留在本地，Devpost 提交时由 Yang 直接上传图片。改动已同步到远程。
-- [ ] Day 5–6：查询 CLI + 演示前端（复用 dashboard）
+- [x] Day 5–6（11-30 当天做完）：查询 CLI `scripts/query.mjs`（零依赖；`top10` / `neighbours [名字]` / `why [名字]`，默认 #1 协议，名字不区分大小写，`--json` 输出原始 JSON；三个命令都跑通、结果与 queries.cypher 一致；边界情况已测：默认参数、未知协议报错退出 1、`--help`、top-50 外/无同类邻居时给说明不打空表）+ 演示前端 `index.html`（静态页，直接双击打开，无后端；由 `scripts/build-demo.mjs` 从 out/board.json 生成，数字全来自榜单；含 Top 10 表、三个查询卡片、截图引用；HTML 结构校验通过，Top 10 名字齐全）。改动已同步到远程（见下）。
 - [ ] Day 7：README 终稿
 - [ ] Day 8：端到端演练（全新 clone → 跑通）
 - [ ] Day 9：Yang 录演示视频

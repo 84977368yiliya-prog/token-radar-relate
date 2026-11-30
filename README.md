@@ -49,6 +49,27 @@ relate --database data/relate-store --read-only \
 
 All three queries (plus notes) also live in `queries.cypher`. Add `--markdown` for a readable table. Results on the 2026-11-30 fetch: #1 Veda ($550.7M implied, $1,467.3M TVL, +1.9% 7d, Onchain Capital Allocator, 13 chains); its neighbours are Upshift, Mellow Core, Lagoon, IPOR Fusion and Solv Strategies. Screenshots: `screenshots/query-1-top10.png`, `screenshots/query-2-neighbours.png`, `screenshots/query-3-why-veda.png`.
 
+## Query CLI
+
+The same three queries as plain commands — no Cypher to type. Read-only against the local store; `--json` prints raw JSON rows instead of a table. A name argument is case-insensitive; `neighbours` and `why` default to the #1 protocol.
+
+```sh
+node scripts/query.mjs top10
+node scripts/query.mjs neighbours Veda
+node scripts/query.mjs why Veda
+node scripts/query.mjs --help
+```
+
+`neighbours` answers "who looks like this protocol?" (same category + shared chains, i.e. `RELATED_TO`); `why` answers "why does it rank here?" (category, chains, TVL, 7d change, neighbours). A protocol with no same-category peer in the top 50 has no `RELATED_TO` neighbours and the CLI says so instead of printing an empty table.
+
+## Demo front-end
+
+`index.html` is a static demo page — open it directly in a browser, no server, no build step. It shows the Top 10 table, the three signature queries (Cypher + the answer on the current board), and the query screenshots. It is generated from `out/board.json`, so every number on the page comes from the live fetch; regenerate it after refreshing the board:
+
+```sh
+node scripts/build-demo.mjs   # reads out/board.json -> writes index.html
+```
+
 ## Rebuild from live data
 
 Node 18+, no dependencies, no API key. The fetch fails loudly and writes nothing if DefiLlama is unreachable — stale data is never served.
@@ -80,8 +101,8 @@ Everything else is new for this hackathon: the graph model, `scripts/build-graph
 - [x] Day 1 (2026-11-30): Relate CLI quickstart verified; live fetch + ranking ported; graph built and queryable read-only
 - [x] Day 2 (2026-11-30): GitHub repo public + topic `relate`; 15 text files pushed (binary store data files excluded — rebuild with the two commands above)
 - [x] Day 3–4 (2026-11-30): three signature queries polished and re-verified read-only (same top 10 as Day 1); screenshots in `screenshots/`
-- [ ] Query CLI + demo front-end
-- [ ] Demo video (1–2 min) + Devpost submission
+- [x] Day 5–6 (2026-11-30): query CLI + demo front-end
+- [ ] Day 7：README 终稿
 
 ## License
 
